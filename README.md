@@ -6,6 +6,12 @@ A small Windows tray app that turns a pile of screenshots into decisions.
 
 Screenshots are easy to take and easy to forget. SnapSink catches each one, reads the text on it, guesses what it is, and later reminds you to file it or throw it away.
 
+## Download
+
+**[Download SnapSink.exe](https://github.com/VladHudyma/SnapSink/releases/latest/download/SnapSink.exe)**, put it in any folder and run it. There is no installer.
+
+Windows may show a blue SmartScreen window because the file is not signed. To start the app anyway, choose **More info**, then **Run anyway**.
+
 ## What it does
 
 - **Catches** new shots from the Windows Screenshots folder, the clipboard and any other folder you add. Duplicates are skipped.
@@ -61,4 +67,3 @@ Settings and the list of pending shots, including their recognized text, are sto
 
 - Shots taken while SnapSink is not running are not picked up later.
 - The type is guessed from keywords and patterns, so it can be wrong.
-- The executable is not signed, so Windows SmartScreen may show a warning on first launch.
