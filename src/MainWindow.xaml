@@ -1,0 +1,206 @@
+<Window x:Class="SnapSink.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:SnapSink"
+        Title="SnapSink" Width="1060" Height="720" MinWidth="720" MinHeight="480"
+        WindowStartupLocation="CenterScreen" WindowStyle="None" Icon="Assets/app.ico"
+        Background="{DynamicResource Back}" Foreground="{DynamicResource Ink}"
+        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13" UseLayoutRounding="True">
+  <WindowChrome.WindowChrome>
+    <WindowChrome CaptionHeight="48" GlassFrameThickness="0,0,0,1" CornerRadius="0" ResizeBorderThickness="6" UseAeroCaptionButtons="False"/>
+  </WindowChrome.WindowChrome>
+  <Window.Resources>
+    <BooleanToVisibilityConverter x:Key="Show"/>
+
+    <!-- Icon and name; used by filters and by the type picker -->
+    <DataTemplate DataType="{x:Type local:Category}">
+      <StackPanel Orientation="Horizontal">
+        <Path Style="{StaticResource Icon}" Data="{Binding Icon}" Margin="0,0,6,0"/>
+        <TextBlock Text="{Binding Name}" VerticalAlignment="Center" MaxWidth="180" TextTrimming="CharacterEllipsis"/>
+      </StackPanel>
+    </DataTemplate>
+
+    <Style x:Key="CardItem" TargetType="ListBoxItem">
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Margin" Value="0,0,12,12"/>
+      <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+      <Setter Property="AutomationProperties.Name" Value="{Binding Category.Name}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ListBoxItem">
+            <Grid x:Name="card" Width="208" Background="Transparent" RenderTransformOrigin="0.5,0.5">
+              <Grid.RenderTransform><TranslateTransform x:Name="move"/></Grid.RenderTransform>
+              <Border CornerRadius="12" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Line}" BorderThickness="1"/>
+              <ContentPresenter/>
+              <Border x:Name="ring" CornerRadius="12" BorderBrush="{DynamicResource Accent}" BorderThickness="2" Opacity="0"/>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsSelected" Value="True">
+                <Trigger.EnterActions><BeginStoryboard><Storyboard>
+                  <DoubleAnimation Storyboard.TargetName="ring" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.14"/>
+                </Storyboard></BeginStoryboard></Trigger.EnterActions>
+                <Trigger.ExitActions><BeginStoryboard><Storyboard>
+                  <DoubleAnimation Storyboard.TargetName="ring" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.14"/>
+                </Storyboard></BeginStoryboard></Trigger.ExitActions>
+              </Trigger>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Trigger.EnterActions><BeginStoryboard><Storyboard>
+                  <DoubleAnimation Storyboard.TargetName="move" Storyboard.TargetProperty="Y" To="-2" Duration="0:0:0.14"/>
+                </Storyboard></BeginStoryboard></Trigger.EnterActions>
+                <Trigger.ExitActions><BeginStoryboard><Storyboard>
+                  <DoubleAnimation Storyboard.TargetName="move" Storyboard.TargetProperty="Y" To="0" Duration="0:0:0.18"/>
+                </Storyboard></BeginStoryboard></Trigger.ExitActions>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+  </Window.Resources>
+
+  <Grid x:Name="root">
+    <Grid.Style>
+      <Style TargetType="Grid">
+        <Style.Triggers>
+          <!-- A maximized borderless window hangs over the screen edges -->
+          <DataTrigger Binding="{Binding WindowState, RelativeSource={RelativeSource AncestorType=Window}}" Value="Maximized">
+            <Setter Property="Margin" Value="8"/>
+          </DataTrigger>
+        </Style.Triggers>
+      </Style>
+    </Grid.Style>
+    <Grid.RowDefinitions><RowDefinition Height="48"/><RowDefinition/></Grid.RowDefinitions>
+
+    <!-- Title bar -->
+    <DockPanel LastChildFill="False" Margin="20,0,8,0">
+      <Path Style="{StaticResource Icon}" Data="{StaticResource I.logo}" Stroke="{DynamicResource Accent}"/>
+      <TextBlock Text="SnapSink" FontWeight="SemiBold" VerticalAlignment="Center" Margin="8,0"/>
+      <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" ToolTip="{DynamicResource S.Close}" Click="OnClose"><Path Style="{StaticResource Icon}" Data="{StaticResource I.close}"/></Button>
+      <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" ToolTip="{DynamicResource S.Maximize}" Click="OnMaximize"><Path Style="{StaticResource Icon}" Data="{StaticResource I.maximize}"/></Button>
+      <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" ToolTip="{DynamicResource S.Minimize}" Click="OnMinimize"><Path Style="{StaticResource Icon}" Data="{StaticResource I.minimize}"/></Button>
+      <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Margin="0,0,10,0" ToolTip="{DynamicResource S.Settings}" Click="OnSettings"><Path Style="{StaticResource Icon}" Data="{StaticResource I.settings}"/></Button>
+    </DockPanel>
+
+    <!-- Shots -->
+    <Grid x:Name="home" Grid.Row="1">
+      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <DockPanel Margin="20,8,0,0">
+        <ListBox x:Name="filters" DockPanel.Dock="Top" Style="{StaticResource Chips}" Margin="0,0,8,8" SelectionChanged="OnFilter">
+          <ListBox.ItemTemplate>
+            <DataTemplate>
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Text="{Binding Name}" MaxWidth="180" TextTrimming="CharacterEllipsis"/>
+                <TextBlock Text="{Binding Count}" Margin="7,0,0,0" Opacity="0.75"/>
+              </StackPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <Grid>
+          <ListBox x:Name="cards" Background="Transparent" BorderThickness="0" Padding="0"
+                   ItemContainerStyle="{StaticResource CardItem}" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                   SelectionChanged="OnSelect" PreviewKeyDown="OnCardKey">
+            <ListBox.ItemsPanel><ItemsPanelTemplate><WrapPanel Margin="0,3,0,0"/></ItemsPanelTemplate></ListBox.ItemsPanel>
+            <ListBox.ItemTemplate>
+              <DataTemplate>
+                <StackPanel>
+                  <Border Height="118" Margin="6,6,6,0" CornerRadius="8">
+                    <Border.Background>
+                      <ImageBrush ImageSource="{Binding Thumb, IsAsync=True}" Stretch="UniformToFill" AlignmentY="Top"/>
+                    </Border.Background>
+                  </Border>
+                  <StackPanel Margin="12,10,12,12">
+                    <ContentPresenter Content="{Binding Category}" TextElement.FontWeight="SemiBold"/>
+                    <TextBlock Style="{StaticResource Muted}" Text="{Binding Snippet}" Height="33" Margin="0,5,0,8" LineHeight="16" LineStackingStrategy="BlockLineHeight" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding DueText}" FontSize="12">
+                      <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                          <Setter Property="Foreground" Value="{DynamicResource InkSoft}"/>
+                          <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsDue}" Value="True">
+                              <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
+                              <Setter Property="FontWeight" Value="SemiBold"/>
+                            </DataTrigger>
+                          </Style.Triggers>
+                        </Style>
+                      </TextBlock.Style>
+                    </TextBlock>
+                  </StackPanel>
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <StackPanel x:Name="empty" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,20,60" IsHitTestVisible="False">
+            <Path Style="{StaticResource Icon}" Data="{StaticResource I.logo}" Stroke="{DynamicResource Accent}" StrokeThickness="1.2" HorizontalAlignment="Center">
+              <Path.LayoutTransform><ScaleTransform ScaleX="2.6" ScaleY="2.6"/></Path.LayoutTransform>
+            </Path>
+            <TextBlock Style="{StaticResource Heading}" Text="{DynamicResource S.Empty.Title}" FontSize="18" HorizontalAlignment="Center" Margin="0,16,0,6"/>
+            <TextBlock Style="{StaticResource Muted}" Text="{DynamicResource S.Empty.Hint}" FontSize="13" TextAlignment="Center"/>
+          </StackPanel>
+        </Grid>
+      </DockPanel>
+
+      <!-- The selected shot -->
+      <Border x:Name="detail" Grid.Column="1" Width="330" Margin="8,8,20,20" CornerRadius="14" Background="{DynamicResource Surface}"
+              BorderBrush="{DynamicResource Line}" BorderThickness="1" Visibility="Collapsed">
+        <Border.RenderTransform><TranslateTransform/></Border.RenderTransform>
+        <DockPanel Margin="16">
+          <StackPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
+            <TextBlock Style="{StaticResource Muted}" Text="{Binding Category.ShortFolder}" ToolTip="{Binding Category.Folder}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Margin="0,0,0,8"/>
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="8"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <Button Style="{StaticResource Primary}" MinHeight="38" Content="{DynamicResource S.File}" Click="OnFile"/>
+              <Button Grid.Column="2" Style="{StaticResource Quiet}" Content="{DynamicResource S.Discard}" Click="OnDiscard"/>
+            </Grid>
+          </StackPanel>
+          <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,0,-12,0" Padding="0,0,12,0" Focusable="False">
+            <StackPanel>
+              <Button Style="{StaticResource Quiet}" Padding="0" Click="OnOpen" ToolTip="{DynamicResource S.Open}" AutomationProperties.Name="{DynamicResource S.Open}">
+                <Image x:Name="preview" MaxHeight="150" Stretch="Uniform" StretchDirection="DownOnly" Margin="4"/>
+              </Button>
+              <ListBox x:Name="types" Style="{StaticResource Chips}" Margin="0,14,-6,0" SelectionChanged="OnType"/>
+
+              <DockPanel Margin="0,12,0,8">
+                <TextBlock DockPanel.Dock="Right" Style="{StaticResource Muted}" Text="{Binding DueText}" VerticalAlignment="Center"/>
+                <TextBlock Style="{StaticResource Body}" FontWeight="SemiBold" Text="{DynamicResource S.Remind}"/>
+              </DockPanel>
+              <WrapPanel Margin="0,0,-6,0">
+                <WrapPanel.Resources>
+                  <Style TargetType="Button" BasedOn="{StaticResource Quiet}">
+                    <Setter Property="Margin" Value="0,0,6,6"/><Setter Property="Padding" Value="10,0"/><Setter Property="MinHeight" Value="30"/>
+                  </Style>
+                </WrapPanel.Resources>
+                <Button Content="{DynamicResource S.InHour}" Tag="hour" Click="OnRemind"/>
+                <Button Content="{DynamicResource S.Evening}" Tag="evening" Click="OnRemind"/>
+                <Button Content="{DynamicResource S.Tomorrow}" Tag="tomorrow" Click="OnRemind"/>
+                <Button Content="{DynamicResource S.Never}" Tag="never" Click="OnRemind"/>
+                <Button Content="{DynamicResource S.Custom}" Click="OnCustomDate"/>
+              </WrapPanel>
+              <Grid x:Name="customDate" Visibility="Collapsed" Margin="0,2,0,0">
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="8"/><ColumnDefinition Width="80"/><ColumnDefinition Width="8"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <TextBox x:Name="date" ToolTip="{DynamicResource S.Date}" AutomationProperties.Name="{DynamicResource S.Date}" KeyDown="OnDateKey"/>
+                <TextBox x:Name="time" Grid.Column="2" ToolTip="{DynamicResource S.Time}" AutomationProperties.Name="{DynamicResource S.Time}" KeyDown="OnDateKey"/>
+                <Button Grid.Column="4" Style="{StaticResource Quiet}" Content="{DynamicResource S.Set}" Click="OnSetDate"/>
+              </Grid>
+
+              <DockPanel Margin="0,10,0,4">
+                <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" ToolTip="{DynamicResource S.Copy}" Click="OnCopy"><Path Style="{StaticResource Icon}" Data="{StaticResource I.copy}"/></Button>
+                <TextBlock Style="{StaticResource Body}" FontWeight="SemiBold" Text="{DynamicResource S.Text}" VerticalAlignment="Center"/>
+              </DockPanel>
+              <TextBox Text="{Binding Text, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="150" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="{DynamicResource S.Text}"/>
+            </StackPanel>
+          </ScrollViewer>
+        </DockPanel>
+      </Border>
+    </Grid>
+
+    <local:SettingsView x:Name="settings" Grid.Row="1" Visibility="Collapsed"/>
+
+    <!-- Result of the last action -->
+    <Border x:Name="notice" Grid.Row="1" VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="20" Padding="16,10" MaxWidth="330"
+            CornerRadius="10" Background="{DynamicResource Ink}" Opacity="0" IsHitTestVisible="False">
+      <TextBlock x:Name="noticeText" Foreground="{DynamicResource Back}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+    </Border>
+
+    <Canvas x:Name="shredder" Grid.RowSpan="2" IsHitTestVisible="False" ClipToBounds="True"/>
+  </Grid>
+</Window>

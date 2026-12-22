@@ -1,0 +1,122 @@
+<UserControl x:Class="SnapSink.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <UserControl.Resources>
+    <BooleanToVisibilityConverter x:Key="Show"/>
+    <Style x:Key="Panel" TargetType="Border">
+      <Setter Property="CornerRadius" Value="12"/>
+      <Setter Property="Padding" Value="16"/>
+      <Setter Property="Background" Value="{DynamicResource Surface}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+    </Style>
+    <Style x:Key="Section" TargetType="TextBlock" BasedOn="{StaticResource Heading}"><Setter Property="Margin" Value="0,26,0,10"/></Style>
+  </UserControl.Resources>
+  <DockPanel>
+    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="16,4,20,4">
+      <Button Style="{StaticResource IconButton}" ToolTip="{DynamicResource S.Back}" Click="OnBack"><Path Style="{StaticResource Icon}" Data="{StaticResource I.back}"/></Button>
+      <TextBlock Style="{StaticResource Heading}" Text="{DynamicResource S.Settings}" FontSize="18" VerticalAlignment="Center" Margin="6,0"/>
+    </StackPanel>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+      <StackPanel MaxWidth="640" Margin="20,0,20,40">
+
+        <TextBlock Style="{StaticResource Section}" Margin="0,8,0,10" Text="{DynamicResource S.General}"/>
+        <Border Style="{StaticResource Panel}">
+          <StackPanel>
+            <DockPanel>
+              <ListBox x:Name="languages" DockPanel.Dock="Right" Style="{StaticResource Chips}" Margin="0,0,-6,-6" SelectionChanged="OnLanguage">
+                <ListBoxItem Tag="ru" Content="Русский" Style="{StaticResource ChipItem}"/>
+                <ListBoxItem Tag="en" Content="English" Style="{StaticResource ChipItem}"/>
+              </ListBox>
+              <TextBlock Style="{StaticResource Body}" Text="{DynamicResource S.Language}" VerticalAlignment="Center"/>
+            </DockPanel>
+            <CheckBox x:Name="autostart" Style="{StaticResource Switch}" Margin="0,16,0,0" Click="OnAutostart" AutomationProperties.Name="{DynamicResource S.Autostart}">
+              <TextBlock Style="{StaticResource Body}" Text="{DynamicResource S.Autostart}"/>
+            </CheckBox>
+            <CheckBox x:Name="anyImage" Style="{StaticResource Switch}" Margin="0,16,0,0" Click="OnAnyImage" AutomationProperties.Name="{DynamicResource S.AnyImage}">
+              <TextBlock Style="{StaticResource Body}" Text="{DynamicResource S.AnyImage}"/>
+            </CheckBox>
+          </StackPanel>
+        </Border>
+
+        <TextBlock Style="{StaticResource Section}" Text="{DynamicResource S.Sources}"/>
+        <Border Style="{StaticResource Panel}">
+          <StackPanel>
+            <ItemsControl x:Name="sources" Focusable="False">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <DockPanel Margin="0,0,0,8">
+                    <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" ToolTip="{DynamicResource S.Remove}" Click="OnRemoveSource"><Path Style="{StaticResource Icon}" Data="{StaticResource I.close}"/></Button>
+                    <Path Style="{StaticResource Icon}" Data="{StaticResource I.folder}" Margin="0,0,10,0"/>
+                    <TextBlock Style="{StaticResource Body}" Text="{Binding}" ToolTip="{Binding}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                  </DockPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Button Style="{StaticResource Quiet}" HorizontalAlignment="Left" Content="{DynamicResource S.AddFolder}" Click="OnAddSource"/>
+          </StackPanel>
+        </Border>
+
+        <TextBlock Style="{StaticResource Section}" Text="{DynamicResource S.Base}"/>
+        <Border Style="{StaticResource Panel}">
+          <StackPanel>
+            <DockPanel>
+              <Button DockPanel.Dock="Right" Style="{StaticResource Quiet}" Margin="12,0,0,0" Content="{DynamicResource S.Choose}" Click="OnChooseBase"/>
+              <Path Style="{StaticResource Icon}" Data="{StaticResource I.folder}" Margin="0,0,10,0"/>
+              <TextBlock x:Name="baseFolder" Style="{StaticResource Body}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+            </DockPanel>
+            <TextBlock Style="{StaticResource Muted}" Text="{DynamicResource S.Base.Hint}" Margin="0,10,0,0"/>
+          </StackPanel>
+        </Border>
+
+        <TextBlock Style="{StaticResource Section}" Text="{DynamicResource S.Types}"/>
+        <ItemsControl x:Name="categories" Focusable="False">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Border Style="{StaticResource Panel}" Margin="0,0,0,10">
+                <StackPanel>
+                  <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Margin="8,0,0,0" ToolTip="{DynamicResource S.Remove}" Click="OnRemoveCategory"
+                            Visibility="{Binding IsCustom, Converter={StaticResource Show}}"><Path Style="{StaticResource Icon}" Data="{StaticResource I.junk}"/></Button>
+                    <Path Style="{StaticResource Icon}" Data="{Binding Icon}" Margin="0,0,10,0" Stroke="{DynamicResource Ink}"/>
+                    <TextBox Text="{Binding Name}" FontWeight="SemiBold" MaxLength="60" AutomationProperties.Name="{DynamicResource S.Name}"/>
+                  </DockPanel>
+                  <DockPanel Margin="0,12,0,0">
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Quiet}" Margin="12,0,0,0" Content="{DynamicResource S.Choose}" Click="OnChooseFolder"/>
+                    <StackPanel VerticalAlignment="Center">
+                      <TextBlock Style="{StaticResource Muted}" Text="{DynamicResource S.Folder}"/>
+                      <TextBlock Style="{StaticResource Body}" Text="{Binding Folder}" ToolTip="{Binding Folder}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                  </DockPanel>
+                  <TextBlock Style="{StaticResource Muted}" Text="{DynamicResource S.Words}" Margin="0,12,0,4"/>
+                  <TextBox Text="{Binding Keywords}" AutomationProperties.Name="{DynamicResource S.Words}"/>
+                  <DockPanel Margin="0,12,0,0">
+                    <TextBox DockPanel.Dock="Right" Width="76" Margin="12,0,0,0" MaxLength="4" TextAlignment="Right" Text="{Binding RemindHours}" AutomationProperties.Name="{DynamicResource S.Hours}"/>
+                    <TextBlock Style="{StaticResource Muted}" Text="{DynamicResource S.Hours}" VerticalAlignment="Center"/>
+                  </DockPanel>
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Button Style="{StaticResource Quiet}" HorizontalAlignment="Left" Click="OnAddCategory" AutomationProperties.Name="{DynamicResource S.AddType}">
+          <StackPanel Orientation="Horizontal">
+            <Path Style="{StaticResource Icon}" Data="{StaticResource I.plus}" Margin="-4,0,6,0"/>
+            <TextBlock Text="{DynamicResource S.AddType}" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Button>
+
+        <TextBlock Style="{StaticResource Section}" Text="{DynamicResource S.Ocr}"/>
+        <Border Style="{StaticResource Panel}">
+          <StackPanel>
+            <TextBlock x:Name="ocr" Style="{StaticResource Body}"/>
+            <StackPanel x:Name="ocrHelp" Margin="0,8,0,0">
+              <TextBlock Style="{StaticResource Muted}" Text="{DynamicResource S.Ocr.Hint}"/>
+              <Button Style="{StaticResource Quiet}" HorizontalAlignment="Left" Margin="0,12,0,0" Content="{DynamicResource S.Ocr.Open}" Click="OnOpenLanguages"/>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>
